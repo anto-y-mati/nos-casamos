@@ -404,6 +404,76 @@
       </div>
     </section>
 
+        <!-- =========================================================
+         SECCIÓN 8: CONTADOR REGRESIVO (Sin imagen, estilo exacto de referencia)
+         ========================================================= -->
+    <section class="wedding-section flex items-center justify-center px-6" data-index="7">
+      <div class="w-full max-w-xl flex flex-col items-center justify-center text-center parallax-el" data-speed="0.04">
+        
+        <!-- Título superior -->
+        <p class="font-sans text-xs sm:text-sm uppercase tracking-[0.28em] text-gold font-medium mb-3 sm:mb-4">
+          AGENDÁ LA FECHA
+        </p>
+
+        <!-- Fecha destacada -->
+        <h2 class="font-serif text-5xl sm:text-6xl md:text-7xl font-normal text-charcoal tracking-tight mb-5 sm:mb-6">
+          13 de Marzo
+        </h2>
+
+        <!-- Línea divisoria horizontal corta -->
+        <div class="w-16 h-[1px] bg-stone-400/70 mb-9 sm:mb-11"></div>
+
+        <!-- Contador regresivo en tiempo real -->
+        <div class="flex items-start justify-center gap-3 sm:gap-5 md:gap-6 mb-11 sm:mb-14" aria-live="polite">
+          <!-- Días -->
+          <div class="flex flex-col items-center min-w-[54px] sm:min-w-[68px]">
+            <span id="cd-days" class="font-serif text-4xl sm:text-5xl md:text-6xl text-gold font-normal leading-none">00</span>
+            <span class="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-muted mt-2.5">DÍAS</span>
+          </div>
+
+          <span class="font-serif text-3xl sm:text-4xl md:text-5xl text-gold/70 leading-none pt-0.5">:</span>
+
+          <!-- Horas -->
+          <div class="flex flex-col items-center min-w-[54px] sm:min-w-[68px]">
+            <span id="cd-hours" class="font-serif text-4xl sm:text-5xl md:text-6xl text-gold font-normal leading-none">17</span>
+            <span class="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-muted mt-2.5">HS</span>
+          </div>
+
+          <span class="font-serif text-3xl sm:text-4xl md:text-5xl text-gold/70 leading-none pt-0.5">:</span>
+
+          <!-- Minutos -->
+          <div class="flex flex-col items-center min-w-[54px] sm:min-w-[68px]">
+            <span id="cd-minutes" class="font-serif text-4xl sm:text-5xl md:text-6xl text-gold font-normal leading-none">30</span>
+            <span class="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-muted mt-2.5">MIN</span>
+          </div>
+
+          <span class="font-serif text-3xl sm:text-4xl md:text-5xl text-gold/70 leading-none pt-0.5">:</span>
+
+          <!-- Segundos -->
+          <div class="flex flex-col items-center min-w-[54px] sm:min-w-[68px]">
+            <span id="cd-seconds" class="font-serif text-4xl sm:text-5xl md:text-6xl text-gold font-normal leading-none">00</span>
+            <span class="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-muted mt-2.5">SEG</span>
+          </div>
+        </div>
+
+        <!-- Botón ovalado (pill) para agendar en Google Calendar -->
+        <a id="gcal-link" href="#" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-3 px-9 sm:px-11 py-4 rounded-full border border-gold text-gold hover:bg-gold hover:text-white transition-all duration-300 group">
+          <!-- Ícono minimalista de calendario -->
+          <svg class="w-4 h-4 stroke-current transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span class="font-sans text-xs sm:text-[13px] font-medium uppercase tracking-[0.22em]">
+            AGENDAR FECHA
+          </span>
+        </a>
+
+      </div>
+    </section>
+
     <!-- =========================================================
          SECCIÓN 5 (Impar): Texto a la DERECHA, Ilustración a la IZQUIERDA (Desktop)
          En Mobile: Texto ARRIBA, Ilustración ABAJO
@@ -529,75 +599,6 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         SECCIÓN 8: CONTADOR REGRESIVO (Sin imagen, estilo exacto de referencia)
-         ========================================================= -->
-    <section class="wedding-section flex items-center justify-center px-6" data-index="7">
-      <div class="w-full max-w-xl flex flex-col items-center justify-center text-center parallax-el" data-speed="0.04">
-        
-        <!-- Título superior -->
-        <p class="font-sans text-xs sm:text-sm uppercase tracking-[0.28em] text-gold font-medium mb-3 sm:mb-4">
-          AGENDÁ LA FECHA
-        </p>
-
-        <!-- Fecha destacada -->
-        <h2 class="font-serif text-5xl sm:text-6xl md:text-7xl font-normal text-charcoal tracking-tight mb-5 sm:mb-6">
-          26 de Junio
-        </h2>
-
-        <!-- Línea divisoria horizontal corta -->
-        <div class="w-16 h-[1px] bg-stone-400/70 mb-9 sm:mb-11"></div>
-
-        <!-- Contador regresivo en tiempo real -->
-        <div class="flex items-start justify-center gap-3 sm:gap-5 md:gap-6 mb-11 sm:mb-14" aria-live="polite">
-          <!-- Días -->
-          <div class="flex flex-col items-center min-w-[54px] sm:min-w-[68px]">
-            <span id="cd-days" class="font-serif text-4xl sm:text-5xl md:text-6xl text-gold font-normal leading-none">00</span>
-            <span class="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-muted mt-2.5">DÍAS</span>
-          </div>
-
-          <span class="font-serif text-3xl sm:text-4xl md:text-5xl text-gold/70 leading-none pt-0.5">:</span>
-
-          <!-- Horas -->
-          <div class="flex flex-col items-center min-w-[54px] sm:min-w-[68px]">
-            <span id="cd-hours" class="font-serif text-4xl sm:text-5xl md:text-6xl text-gold font-normal leading-none">00</span>
-            <span class="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-muted mt-2.5">HS</span>
-          </div>
-
-          <span class="font-serif text-3xl sm:text-4xl md:text-5xl text-gold/70 leading-none pt-0.5">:</span>
-
-          <!-- Minutos -->
-          <div class="flex flex-col items-center min-w-[54px] sm:min-w-[68px]">
-            <span id="cd-minutes" class="font-serif text-4xl sm:text-5xl md:text-6xl text-gold font-normal leading-none">00</span>
-            <span class="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-muted mt-2.5">MIN</span>
-          </div>
-
-          <span class="font-serif text-3xl sm:text-4xl md:text-5xl text-gold/70 leading-none pt-0.5">:</span>
-
-          <!-- Segundos -->
-          <div class="flex flex-col items-center min-w-[54px] sm:min-w-[68px]">
-            <span id="cd-seconds" class="font-serif text-4xl sm:text-5xl md:text-6xl text-gold font-normal leading-none">00</span>
-            <span class="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-muted mt-2.5">SEG</span>
-          </div>
-        </div>
-
-        <!-- Botón ovalado (pill) para agendar en Google Calendar -->
-        <a id="gcal-link" href="#" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center justify-center gap-3 px-9 sm:px-11 py-4 rounded-full border border-gold text-gold hover:bg-gold hover:text-white transition-all duration-300 group">
-          <!-- Ícono minimalista de calendario -->
-          <svg class="w-4 h-4 stroke-current transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-          <span class="font-sans text-xs sm:text-[13px] font-medium uppercase tracking-[0.22em]">
-            AGENDAR FECHA
-          </span>
-        </a>
-
-      </div>
-    </section>
 
     <!-- =========================================================
          SECCIÓN 9: CIERRE Y CONFIRMACIÓN DE ASISTENCIA (Solo texto y botón)
