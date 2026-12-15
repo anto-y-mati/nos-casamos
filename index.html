@@ -727,13 +727,13 @@ Elegante Sport
       const eventDetails = encodeURIComponent('¡Celebramos nuestro casamiento! Ceremonia y fiesta en Estancia Santa Elena.');
       const eventLocation = encodeURIComponent('Estancia Santa Elena, Camino de los Tilas 1420, Pilar, Buenos Aires');
       // 26 de Junio de 2027, de 17:30 a 03:00 (hora Argentina UTC-3 => 20:30Z a 06:00Z del 27)
-      const eventDates = '20270626T203000Z/20270627T060000Z';
+      const eventDates = '20270313T163000Z/20270314T020000Z';
       const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${eventTitle}&dates=${eventDates}&details=${eventDetails}&location=${eventLocation}`;
       const gcalLink = document.getElementById('gcal-link');
       if (gcalLink) gcalLink.href = gcalUrl;
 
       // 3. Contador regresivo hacia el 26 de Junio de 2027
-      const targetDate = new Date('2027-06-26T17:30:00-03:00').getTime();
+      const targetDate = new Date('2027-03-13T16:30:00-03:00').getTime();
       const elDays = document.getElementById('cd-days');
       const elHours = document.getElementById('cd-hours');
       const elMinutes = document.getElementById('cd-minutes');
