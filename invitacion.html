@@ -799,37 +799,36 @@ let hasUserInteracted = false;
 
 function startBackgroundMusic() {
   if (isMuted || document.hidden || isMusicPlaying) return;
-  // Acá iniciás o reanudás tu audio / loop de Web Audio API
-  // por ejemplo: audioCtx.resume() o audioElement.play()
-  isMusicPlaying = true;
+
+  bgAudio.play()
+    .then(() => {
+      isMusicPlaying = true;
+    })
+    .catch(() => {
+      // Si el navegador bloquea el autoplay (por ejemplo al cargar o solo con scroll),
+      // queda en false para reintentar en el próximo click/toque/tecla.
+      isMusicPlaying = false;
+    });
 }
 
 function pauseBackgroundMusic() {
-  if (!isMusicPlaying) return;
-  // Acá pausás tu audio / loop de Web Audio API
-  // por ejemplo: audioCtx.suspend() o audioElement.pause()
+  bgAudio.pause();
   isMusicPlaying = false;
 }
 
 function unlockOnInteraction() {
   hasUserInteracted = true;
   startBackgroundMusic();
-
-  // Una vez desbloqueado, removemos los listeners de interacción inicial
-  window.removeEventListener('scroll', unlockOnInteraction);
-  window.removeEventListener('pointerdown', unlockOnInteraction);
-  window.removeEventListener('touchstart', unlockOnInteraction);
-  window.removeEventListener('keydown', unlockOnInteraction);
 }
 
 // 1. Intento inicial al cargar la página
 startBackgroundMusic();
 
-// 2. Desbloqueo automático al scrollear, hacer click o tocar pantalla
-window.addEventListener('scroll', unlockOnInteraction, { passive: true });
+// 2. Desbloqueo automático al hacer click, tocar pantalla, presionar tecla o scrollear
 window.addEventListener('pointerdown', unlockOnInteraction, { passive: true });
 window.addEventListener('touchstart', unlockOnInteraction, { passive: true });
 window.addEventListener('keydown', unlockOnInteraction, { passive: true });
+window.addEventListener('scroll', unlockOnInteraction, { passive: true });
 
 // 3. Pausar si cambia de pestaña / minimiza / bloquea pantalla; reanudar al volver
 document.addEventListener('visibilitychange', () => {
@@ -860,7 +859,8 @@ function toggleMute() {
   } else {
     startBackgroundMusic();
   }
-  // Acá actualizás el ícono del botón (parlante activo vs. tachado)
+
+  // Actualizá acá el ícono del botón según `isMuted`
 }
   </script>
 </body>
