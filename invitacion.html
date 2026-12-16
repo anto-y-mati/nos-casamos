@@ -914,156 +914,75 @@ Elegante Sport
       document.getElementById('rsvp-form').reset();
     }
 
-    // 7. Música instrumental romántica de fondo en bucle (Web Audio API) con control exclusivo de Mute/Unmute
-    let audioCtx = null;
-    let masterGain = null;
-    let isMuted = false;
-    let isLoopStarted = false;
-    let musicInterval = null;
+  // 7. Música de fondo con archivo de audio (.mp3) y control de Mute/Unmute
+const bgAudio = new Audio('https://anto-y-mati.github.io/nos-casamos/cancion.mp3');
+bgAudio.loop = true;
+bgAudio.volume = 0.4; // Ajustá entre 0.0 y 1.0
 
-    const ICON_SPEAKER_ON = `
-      <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
-        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-      </svg>
-    `;
+let isMuted = false;
+let isAudioStarted = false;
 
-    const ICON_SPEAKER_MUTED = `
-      <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
-        <line x1="23" y1="9" x2="17" y2="15"></line>
-        <line x1="17" y1="9" x2="23" y2="15"></line>
-      </svg>
-    `;
+const ICON_SPEAKER_ON = `
+  <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+  </svg>
+`;
 
-    function updateMuteButtonUI() {
-      const iconContainer = document.getElementById('music-icon');
-      const labelEl = document.getElementById('music-label');
-      const btnEl = document.getElementById('music-toggle');
+const ICON_SPEAKER_MUTED = `
+  <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+    <line x1="23" y1="9" x2="17" y2="15"></line>
+    <line x1="17" y1="9" x2="23" y2="15"></line>
+  </svg>
+`;
 
-      if (isMuted) {
-        iconContainer.innerHTML = ICON_SPEAKER_MUTED;
-        if (labelEl) labelEl.textContent = 'Activar';
-        btnEl.setAttribute('aria-label', 'Activar música de fondo');
-        btnEl.classList.add('opacity-80');
-      } else {
-        iconContainer.innerHTML = ICON_SPEAKER_ON;
-        if (labelEl) labelEl.textContent = 'Silenciar';
-        btnEl.setAttribute('aria-label', 'Silenciar música de fondo');
-        btnEl.classList.remove('opacity-80');
-      }
-    }
+function updateMuteButtonUI() {
+  const iconContainer = document.getElementById('music-icon');
+  const labelEl = document.getElementById('music-label');
+  const btnEl = document.getElementById('music-toggle');
 
-    function initBackgroundMusic() {
-      try {
-        if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AudioContextClass();
-          masterGain = audioCtx.createGain();
-          masterGain.gain.setValueAtTime(isMuted ? 0 : 1, audioCtx.currentTime);
-          masterGain.connect(audioCtx.destination);
-        }
+  if (isMuted) {
+    iconContainer.innerHTML = ICON_SPEAKER_MUTED;
+    if (labelEl) labelEl.textContent = 'Activar';
+    btnEl.setAttribute('aria-label', 'Activar música de fondo');
+    btnEl.classList.add('opacity-80');
+  } else {
+    iconContainer.innerHTML = ICON_SPEAKER_ON;
+    if (labelEl) labelEl.textContent = 'Silenciar';
+    btnEl.setAttribute('aria-label', 'Silenciar música de fondo');
+    btnEl.classList.remove('opacity-80');
+  }
+}
 
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-
-        if (!isLoopStarted) {
-          isLoopStarted = true;
-
-          // Progresión instrumental romántica y suave (arpegio tipo piano/arpa cálido)
-          const progression = [
-            [261.63, 329.63, 392.00, 493.88, 523.25], // Cmaj7
-            [220.00, 261.63, 329.63, 392.00, 493.88], // Am9
-            [174.61, 220.00, 261.63, 329.63, 392.00], // Fmaj9
-            [196.00, 246.94, 293.66, 392.00, 440.00]  // G6/9
-          ];
-          let barIndex = 0;
-
-          const playWarmNote = (freq, delay, duration, peakGain) => {
-            if (!audioCtx || audioCtx.state !== 'running') return;
-            const now = audioCtx.currentTime + delay;
-
-            // Oscilador principal suave (sine) + armónico sutil (triangle)
-            const oscMain = audioCtx.createOscillator();
-            const oscHarmonic = audioCtx.createOscillator();
-            const noteGain = audioCtx.createGain();
-
-            oscMain.type = 'sine';
-            oscMain.frequency.setValueAtTime(freq, now);
-
-            oscHarmonic.type = 'triangle';
-            oscHarmonic.frequency.setValueAtTime(freq * 2, now);
-
-            const harmonicGain = audioCtx.createGain();
-            harmonicGain.gain.setValueAtTime(0.12, now);
-
-            noteGain.gain.setValueAtTime(0.0001, now);
-            noteGain.gain.exponentialRampToValueAtTime(peakGain, now + 0.18);
-            noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-            oscMain.connect(noteGain);
-            oscHarmonic.connect(harmonicGain);
-            harmonicGain.connect(noteGain);
-            noteGain.connect(masterGain);
-
-            oscMain.start(now);
-            oscHarmonic.start(now);
-            oscMain.stop(now + duration + 0.05);
-            oscHarmonic.stop(now + duration + 0.05);
-          };
-
-          const playBar = () => {
-            if (!audioCtx || audioCtx.state !== 'running') return;
-            const chord = progression[barIndex % progression.length];
-            // Nota grave de acompañamiento
-            playWarmNote(chord[0] / 2, 0, 3.4, 0.04);
-            // Arpegio ascendente romántico
-            chord.forEach((freq, idx) => {
-              playWarmNote(freq, idx * 0.52, 2.8, 0.028);
-            });
-            barIndex++;
-          };
-
-          playBar();
-          musicInterval = setInterval(playBar, 2800);
-        }
-      } catch (err) {
-        console.warn('Web Audio API no disponible:', err);
-      }
-    }
-
-    // Intentar iniciar música automáticamente al entrar y asegurar arranque en la primera interacción del usuario
-    function unlockAudioOnInteraction() {
-      initBackgroundMusic();
-      if (audioCtx && audioCtx.state === 'running') {
-        ['click', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach(evt => {
-          window.removeEventListener(evt, unlockAudioOnInteraction);
-        });
-      }
-    }
-
-    window.addEventListener('load', () => {
-      initBackgroundMusic();
-      ['click', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach(evt => {
-        window.addEventListener(evt, unlockAudioOnInteraction, { passive: true });
-      });
+function initBackgroundMusic() {
+  if (isAudioStarted) return;
+  bgAudio.play().then(() => {
+    isAudioStarted = true;
+    ['click', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach(evt => {
+      window.removeEventListener(evt, initBackgroundMusic);
     });
+  }).catch(() => {
+    // El navegador esperará una interacción del usuario para reproducir
+  });
+}
 
-    // Función exclusiva para mutear/desmutear sin detener el bucle de fondo
-    function toggleMuteMusic() {
-      initBackgroundMusic();
-      isMuted = !isMuted;
+window.addEventListener('load', () => {
+  initBackgroundMusic();
+  ['click', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach(evt => {
+    window.addEventListener(evt, initBackgroundMusic, { passive: true });
+  });
+});
 
-      if (masterGain && audioCtx) {
-        const now = audioCtx.currentTime;
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setTargetAtTime(isMuted ? 0 : 1, now, 0.05);
-      }
-
-      updateMuteButtonUI();
-    }
+function toggleMuteMusic() {
+  isMuted = !isMuted;
+  bgAudio.muted = isMuted;
+  if (!isMuted && bgAudio.paused) {
+    bgAudio.play().catch(() => {});
+  }
+  updateMuteButtonUI();
+}
   </script>
 </body>
 </html>
