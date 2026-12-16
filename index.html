@@ -788,75 +788,81 @@ Elegante Sport
       });
     });
 
-  // 7. Música de fondo con archivo de audio (.mp3) y control de Mute/Unmute
+ // 7. Música de fondo con archivo de audio (.mp3) y control de Mute/Unmute
 const bgAudio = new Audio('https://anto-y-mati.github.io/nos-casamos/instrumental.mp3');
 bgAudio.loop = true;
 bgAudio.volume = 0.4; // Ajustá entre 0.0 y 1.0
 
 let isMuted = false;
-let isAudioStarted = false;
+let isMusicPlaying = false;
+let hasUserInteracted = false;
 
-const ICON_SPEAKER_ON = `
-  <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
-    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-  </svg>
-`;
+function startBackgroundMusic() {
+  if (isMuted || document.hidden || isMusicPlaying) return;
 
-const ICON_SPEAKER_MUTED = `
-  <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
-    <line x1="23" y1="9" x2="17" y2="15"></line>
-    <line x1="17" y1="9" x2="23" y2="15"></line>
-  </svg>
-`;
-
-function updateMuteButtonUI() {
-  const iconContainer = document.getElementById('music-icon');
-  const labelEl = document.getElementById('music-label');
-  const btnEl = document.getElementById('music-toggle');
-
-  if (isMuted) {
-    iconContainer.innerHTML = ICON_SPEAKER_MUTED;
-    if (labelEl) labelEl.textContent = 'Activar';
-    btnEl.setAttribute('aria-label', 'Activar música de fondo');
-    btnEl.classList.add('opacity-80');
-  } else {
-    iconContainer.innerHTML = ICON_SPEAKER_ON;
-    if (labelEl) labelEl.textContent = 'Silenciar';
-    btnEl.setAttribute('aria-label', 'Silenciar música de fondo');
-    btnEl.classList.remove('opacity-80');
-  }
-}
-
-function initBackgroundMusic() {
-  if (isAudioStarted) return;
-  bgAudio.play().then(() => {
-    isAudioStarted = true;
-    ['click', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach(evt => {
-      window.removeEventListener(evt, initBackgroundMusic);
+  bgAudio.play()
+    .then(() => {
+      isMusicPlaying = true;
+    })
+    .catch(() => {
+      // Si el navegador bloquea el autoplay (por ejemplo al cargar o solo con scroll),
+      // queda en false para reintentar en el próximo click/toque/tecla.
+      isMusicPlaying = false;
     });
-  }).catch(() => {
-    // El navegador esperará una interacción del usuario para reproducir
-  });
 }
 
-window.addEventListener('load', () => {
-  initBackgroundMusic();
-  ['click', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach(evt => {
-    window.addEventListener(evt, initBackgroundMusic, { passive: true });
-  });
+function pauseBackgroundMusic() {
+  bgAudio.pause();
+  isMusicPlaying = false;
+}
+
+function unlockOnInteraction() {
+  hasUserInteracted = true;
+  startBackgroundMusic();
+}
+
+// 1. Intento inicial al cargar la página
+startBackgroundMusic();
+
+// 2. Desbloqueo automático al hacer click, tocar pantalla, presionar tecla o scrollear
+window.addEventListener('pointerdown', unlockOnInteraction, { passive: true });
+window.addEventListener('touchstart', unlockOnInteraction, { passive: true });
+window.addEventListener('keydown', unlockOnInteraction, { passive: true });
+window.addEventListener('scroll', unlockOnInteraction, { passive: true });
+
+// 3. Pausar si cambia de pestaña / minimiza / bloquea pantalla; reanudar al volver
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    pauseBackgroundMusic();
+  } else if (!isMuted && hasUserInteracted) {
+    startBackgroundMusic();
+  }
 });
 
-function toggleMuteMusic() {
-  isMuted = !isMuted;
-  bgAudio.muted = isMuted;
-  if (!isMuted && bgAudio.paused) {
-    bgAudio.play().catch(() => {});
+window.addEventListener('blur', () => {
+  pauseBackgroundMusic();
+});
+
+window.addEventListener('focus', () => {
+  if (!document.hidden && !isMuted && hasUserInteracted) {
+    startBackgroundMusic();
   }
-  updateMuteButtonUI();
+});
+
+// 4. Botón exclusivo de Mute / Unmute
+function toggleMute() {
+  isMuted = !isMuted;
+  hasUserInteracted = true;
+
+  if (isMuted) {
+    pauseBackgroundMusic();
+  } else {
+    startBackgroundMusic();
+  }
+
+  // Actualizá acá el ícono del botón según `isMuted`
 }
+  </script>
   </script>
 </body>
 </html>
