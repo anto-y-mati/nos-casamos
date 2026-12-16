@@ -518,13 +518,15 @@ Elegante Sport
   <p class="scrub-text font-serif text-xl sm:text-2xl text-charcoal/90 leading-tight max-w-lg">Alias: Alias.alias.alias</p>
   <p class="scrub-text font-serif text-xl sm:text-2xl text-charcoal/90 leading-tight max-w-lg mb-4">CBU: 000000000000</p>
         
-        <!-- Botón ovalado de Confirmación -->
-        <button onclick="openRsvpModal()"
-          class="inline-flex items-center justify-center gap-3 px-10 sm:px-12 py-4 rounded-full bg-gold text-white border border-gold hover:bg-transparent hover:text-gold transition-all duration-300 shadow-sm">
-          <span class="font-sans text-xs sm:text-[13px] font-medium uppercase tracking-[0.22em]">
-            POR FAVOR CONFIRMANOS TU ASISTENCIA
-          </span>
-        </button>
+        <a 
+  href="https://forms.gle/TU_ENLACE_DE_GOOGLE_FORM" 
+  target="_blank" 
+  rel="noopener noreferrer"
+  role="button"
+  class="inline-flex items-center justify-center gap-2.5 px-10 py-4 rounded-full border border-[#5E8C6A] bg-[#5E8C6A]/5 text-[#5E8C6A] hover:bg-[#5E8C6A] hover:text-white active:scale-[0.98] transition-all duration-300 text-xs tracking-[0.22em] uppercase font-medium cursor-pointer select-none"
+>
+  Confirmar Asistencia
+</a>
 
       </div>
     </section>
@@ -603,102 +605,6 @@ Elegante Sport
     </section>
 
   </main>
-
-  <!-- =========================================================
-       MODAL MINIMALISTA DE CONFIRMACIÓN DE ASISTENCIA (RSVP)
-       ========================================================= -->
-  <div id="rsvp-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/40 backdrop-blur-[2px] p-4 transition-opacity duration-300">
-    <div class="bg-white w-full max-w-md rounded-2xl border border-stone-200 p-7 sm:p-9 relative shadow-xl">
-      
-      <!-- Botón cerrar -->
-      <button onclick="closeRsvpModal()" aria-label="Cerrar ventana"
-        class="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-full text-muted hover:text-charcoal hover:bg-stone-100 transition-colors">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-
-      <!-- Formulario -->
-      <div id="rsvp-form-container">
-        <div class="text-center mb-6">
-          <span class="font-sans text-[10px] uppercase tracking-[0.26em] text-gold font-medium">RSVP</span>
-          <h3 class="font-serif text-3xl text-charcoal mt-1">Confirmá tu asistencia</h3>
-        </div>
-
-        <form id="rsvp-form" onsubmit="handleRsvpSubmit(event)" class="space-y-4">
-          <div>
-            <label for="guest-name" class="block font-sans text-[11px] uppercase tracking-[0.18em] text-muted mb-1.5">
-              Nombre y Apellido *
-            </label>
-            <input type="text" id="guest-name" required placeholder="Ej. Camila Fernández"
-              class="w-full px-4 py-2.5 rounded-xl border border-stone-200 focus:border-gold focus:outline-none font-serif text-lg text-charcoal bg-white">
-          </div>
-
-          <div>
-            <label class="block font-sans text-[11px] uppercase tracking-[0.18em] text-muted mb-1.5">
-              ¿Vas a asistir? *
-            </label>
-            <div class="grid grid-cols-2 gap-3">
-              <label class="cursor-pointer">
-                <input type="radio" name="attending" value="si" checked class="peer sr-only">
-                <div class="text-center py-2.5 px-3 rounded-xl border border-stone-200 peer-checked:border-gold peer-checked:bg-gold/5 peer-checked:text-gold font-sans text-xs uppercase tracking-[0.15em] transition-all">
-                  Sí, allí estaré
-                </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="attending" value="no" class="peer sr-only">
-                <div class="text-center py-2.5 px-3 rounded-xl border border-stone-200 peer-checked:border-gold peer-checked:bg-gold/5 peer-checked:text-gold font-sans text-xs uppercase tracking-[0.15em] transition-all">
-                  No podré ir
-                </div>
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <label for="guest-diet" class="block font-sans text-[11px] uppercase tracking-[0.18em] text-muted mb-1.5">
-              Restricciones alimentarias
-            </label>
-            <input type="text" id="guest-diet" placeholder="Vegetariano, celíaco, ninguna..."
-              class="w-full px-4 py-2.5 rounded-xl border border-stone-200 focus:border-gold focus:outline-none font-serif text-lg text-charcoal bg-white">
-          </div>
-
-          <div>
-            <label for="guest-message" class="block font-sans text-[11px] uppercase tracking-[0.18em] text-muted mb-1.5">
-              Mensaje para los novios
-            </label>
-            <textarea id="guest-message" rows="2" placeholder="Escribinos unas palabras o sugerí una canción..."
-              class="w-full px-4 py-2.5 rounded-xl border border-stone-200 focus:border-gold focus:outline-none font-serif text-lg text-charcoal bg-white resize-none"></textarea>
-          </div>
-
-          <div class="pt-2">
-            <button type="submit"
-              class="w-full py-3.5 rounded-full bg-gold text-white font-sans text-xs font-medium uppercase tracking-[0.22em] hover:bg-gold-dark transition-colors">
-              ENVIAR CONFIRMACIÓN
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Mensaje de éxito tras confirmar -->
-      <div id="rsvp-success" class="hidden text-center py-6">
-        <div class="w-12 h-12 rounded-full border border-gold text-gold flex items-center justify-center mx-auto mb-4">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
-        <h3 class="font-serif text-3xl text-charcoal mb-2">¡Gracias por confirmar!</h3>
-        <p id="rsvp-success-text" class="font-serif text-xl text-muted mb-7">
-          Registramos tu respuesta con mucha alegría.
-        </p>
-        <button onclick="closeRsvpModal()"
-          class="px-8 py-3 rounded-full border border-gold text-gold font-sans text-xs uppercase tracking-[0.2em] hover:bg-gold hover:text-white transition-colors">
-          VOLVER A LA INVITACIÓN
-        </button>
-      </div>
-
-    </div>
-  </div>
 
   <!-- =========================================================
        JAVASCRIPT: Scroll Scrubbing Text, Parallax, Corazones, Contador y GCal
@@ -881,38 +787,6 @@ Elegante Sport
         }
       });
     });
-
-    // 6. Modal RSVP
-    function openRsvpModal() {
-      const modal = document.getElementById('rsvp-modal');
-      document.getElementById('rsvp-form-container').classList.remove('hidden');
-      document.getElementById('rsvp-success').classList.add('hidden');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeRsvpModal() {
-      const modal = document.getElementById('rsvp-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function handleRsvpSubmit(e) {
-      e.preventDefault();
-      const name = document.getElementById('guest-name').value.trim();
-      const attending = document.querySelector('input[name="attending"]:checked').value;
-      const successText = document.getElementById('rsvp-success-text');
-
-      if (attending === 'si') {
-        successText.textContent = `¡Qué alegría contar con vos, ${name}! Nos vemos el 26 de Junio.`;
-      } else {
-        successText.textContent = `Gracias por avisarnos, ${name}. Te vamos a extrañar y brindaremos por vos.`;
-      }
-
-      document.getElementById('rsvp-form-container').classList.add('hidden');
-      document.getElementById('rsvp-success').classList.remove('hidden');
-      document.getElementById('rsvp-form').reset();
-    }
 
  // 7. Música de fondo con archivo de audio (.mp3) y control de Mute/Unmute
 const bgAudio = new Audio('https://anto-y-mati.github.io/nos-casamos/instrumental.mp3');
