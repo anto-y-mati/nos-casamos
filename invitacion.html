@@ -35,24 +35,44 @@
   </script>
 
   <style>
-    /* Configuración base y prevención de desbordamiento horizontal */
+    /* Configuración base y bloqueo de scroll vertical */
     html, body {
       background-color: #FFFFFF;
       color: #2C2A29;
-      overflow-x: hidden;
+      overflow: hidden;
       margin: 0;
       padding: 0;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Cada sección ocupa exactamente el alto del viewport (100dvh con fallback 100vh) */
+    /* Contenedor horizontal con snap */
+    #sections-container {
+      display: flex;
+      flex-direction: row;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Cada sección ocupa exactamente el ancho y alto del viewport */
     .wedding-section {
+      flex: 0 0 100vw;
+      width: 100vw;
       height: 100vh;
       height: 100dvh;
       min-height: 580px;
       position: relative;
       overflow: hidden;
       background-color: #FFFFFF;
+      scroll-snap-align: start;
     }
 
     /* Palabras que se van completando al scrollear */
@@ -140,18 +160,18 @@
       transform: scale(0.7);
     }
 
-    /* Ocultar scrollbar estética pero mantener funcionalidad */
-    ::-webkit-scrollbar {
-      width: 5px;
+    /* Scrollbar horizontal estética */
+    #sections-container::-webkit-scrollbar {
+      height: 5px;
     }
-    ::-webkit-scrollbar-track {
+    #sections-container::-webkit-scrollbar-track {
       background: #FFFFFF;
     }
-    ::-webkit-scrollbar-thumb {
+    #sections-container::-webkit-scrollbar-thumb {
       background: #C7DCD0;
       border-radius: 9999px;
     }
-    ::-webkit-scrollbar-thumb:hover {
+    #sections-container::-webkit-scrollbar-thumb:hover {
       background: #5E8C6A;
     }
   </style>
@@ -162,9 +182,9 @@
     <div id="scroll-progress" class="h-full bg-gold transition-all duration-150 ease-out" style="width: 0%;"></div>
   </div>
 
-  <!-- Indicador lateral discreto de sección (dots minimalistas en desktop) -->
-  <nav aria-label="Progreso de secciones" class="hidden md:flex fixed left-6 top-1/2 -translate-y-1/2 z-40 flex-col gap-3">
-    <button onclick="scrollToSection(0)" class="section-dot w-2 h-2 rounded-full bg-gold transition-all duration-300" aria-label="Ir a sección 1"></button>
+  <!-- Indicador inferior discreto de sección (dots minimalistas en desktop) -->
+  <nav aria-label="Progreso de secciones" class="hidden md:flex fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex-row items-center gap-3">
+    <button onclick="scrollToSection(0)" class="section-dot w-2.5 h-2.5 rounded-full bg-gold transition-all duration-300" aria-label="Ir a sección 1"></button>
     <button onclick="scrollToSection(1)" class="section-dot w-1.5 h-1.5 rounded-full bg-stone-300 hover:bg-gold/60 transition-all duration-300" aria-label="Ir a sección 2"></button>
     <button onclick="scrollToSection(2)" class="section-dot w-1.5 h-1.5 rounded-full bg-stone-300 hover:bg-gold/60 transition-all duration-300" aria-label="Ir a sección 3"></button>
     <button onclick="scrollToSection(3)" class="section-dot w-1.5 h-1.5 rounded-full bg-stone-300 hover:bg-gold/60 transition-all duration-300" aria-label="Ir a sección 4"></button>
@@ -173,11 +193,13 @@
     <button onclick="scrollToSection(6)" class="section-dot w-1.5 h-1.5 rounded-full bg-stone-300 hover:bg-gold/60 transition-all duration-300" aria-label="Ir a sección 7"></button>
     <button onclick="scrollToSection(7)" class="section-dot w-1.5 h-1.5 rounded-full bg-stone-300 hover:bg-gold/60 transition-all duration-300" aria-label="Ir a sección 8"></button>
     <button onclick="scrollToSection(8)" class="section-dot w-1.5 h-1.5 rounded-full bg-stone-300 hover:bg-gold/60 transition-all duration-300" aria-label="Ir a sección 9"></button>
+    <button onclick="scrollToSection(9)" class="section-dot w-1.5 h-1.5 rounded-full bg-stone-300 hover:bg-gold/60 transition-all duration-300" aria-label="Ir a sección 10"></button>
+    <button onclick="scrollToSection(10)" class="section-dot w-1.5 h-1.5 rounded-full bg-stone-300 hover:bg-gold/60 transition-all duration-300" aria-label="Ir a sección 11"></button>
   </nav>
 
-  <!-- Pestaña lateral exclusiva para mutear/desmutear la música de fondo -->
-   <button id="mute-btn" onclick="toggleMuteMusic()" aria-label="Silenciar o activar música de fondo"
-    class="fixed right-0 top-1/4 -translate-y-1/2 z-40 bg-gold hover:bg-gold-dark text-white pl-3.5 pr-3 py-3 rounded-l-full shadow-sm transition-all duration-300 flex items-center gap-2 group">
+  <!-- Pestaña lateral exclusiva para mutear/desmutear la música de fondo (arriba de todo) -->
+  <button id="mute-btn" aria-label="Silenciar o activar música de fondo"
+    class="fixed right-0 top-6 z-40 bg-gold hover:bg-gold-dark text-white pl-3.5 pr-3 py-2.5 rounded-l-full shadow-sm transition-all duration-300 flex items-center gap-2 group">
     <span id="music-icon" class="flex items-center justify-center w-5 h-5">
       <!-- Ícono Parlante activo con ondas (estado inicial) -->
       <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -191,58 +213,56 @@
     </span>
   </button>
 
-  <!-- Flechas flotantes con forma de corazón (Arriba y Abajo) -->
-  <div class="fixed right-4 md:right-7 bottom-5 md:bottom-8 z-40 flex flex-col gap-2.5">
-    <!-- Botón Corazón Arriba -->
+  <!-- Flechas flotantes con forma de corazón (Centradas en la parte inferior) -->
+  <div class="fixed left-1/2 -translate-x-1/2 bottom-5 md:bottom-12 z-40 flex flex-row gap-2.5">
+    <!-- Botón Corazón Izquierda (Anterior) -->
     <button id="btn-prev-section" onclick="navigateSection(-1)" aria-label="Sección anterior"
       class="heart-nav-btn hidden-btn relative w-12 h-12 md:w-13 md:h-13 flex items-center justify-center focus:outline-none drop-shadow-sm">
       <svg viewBox="0 0 48 44" class="w-full h-full">
         <path d="M24 41.5C24 41.5 3 28.2 3 13.8C3 7.3 8.1 2.5 14.3 2.5C18.2 2.5 21.8 4.5 24 7.7C26.2 4.5 29.8 2.5 33.7 2.5C39.9 2.5 45 7.3 45 13.8C45 28.2 24 41.5 24 41.5Z"
           fill="#FFFFFF" stroke="#5E8C6A" stroke-width="1.4" stroke-linejoin="round"/>
-        <!-- Flecha apuntando hacia arriba dentro del corazón -->
-        <path d="M19 22L24 17L29 22M24 17.5V27.5" fill="none" stroke="#5E8C6A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Flecha apuntando hacia la izquierda dentro del corazón -->
+        <path d="M26 16L20 21.5L26 27M20.5 21.5H30.5" fill="none" stroke="#5E8C6A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
 
-    <!-- Botón Corazón Abajo -->
+    <!-- Botón Corazón Derecha (Siguiente) -->
     <button id="btn-next-section" onclick="navigateSection(1)" aria-label="Siguiente sección"
       class="heart-nav-btn relative w-12 h-12 md:w-13 md:h-13 flex items-center justify-center focus:outline-none drop-shadow-sm">
       <svg viewBox="0 0 48 44" class="w-full h-full">
         <path d="M24 41.5C24 41.5 3 28.2 3 13.8C3 7.3 8.1 2.5 14.3 2.5C18.2 2.5 21.8 4.5 24 7.7C26.2 4.5 29.8 2.5 33.7 2.5C39.9 2.5 45 7.3 45 13.8C45 28.2 24 41.5 24 41.5Z"
           fill="#FFFFFF" stroke="#5E8C6A" stroke-width="1.4" stroke-linejoin="round"/>
-        <!-- Flecha apuntando hacia abajo dentro del corazón -->
-        <path d="M19 20L24 25L29 20M24 24.5V14.5" fill="none" stroke="#5E8C6A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Flecha apuntando hacia la derecha dentro del corazón -->
+        <path d="M22 16L28 21.5L22 27M27.5 21.5H17.5" fill="none" stroke="#5E8C6A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
   </div>
 
-  <!-- CONTENEDOR PRINCIPAL -->
+  <!-- CONTENEDOR PRINCIPAL HORIZONTAL -->
   <main id="sections-container">
     <!-- =========================================================
-         SECCIÓN 0 (Impar): Texto a la DERECHA, Ilustración a la IZQUIERDA (Desktop)
-         En Mobile: Texto ARRIBA, Ilustración ABAJO
+         SECCIÓN 0: PORTADA
          ========================================================= -->
-
-      <!-- Texto (Orden 1 en mobile = arriba, Orden 2 en desktop = derecha) -->
-           <section class="wedding-section flex items-center justify-center px-6" data-index="7">
+    <section class="wedding-section flex items-center justify-center px-6 pb-20 md:pb-0" data-index="0">
       <div class="w-full max-w-xl flex flex-col items-center justify-center text-center parallax-el" data-speed="0.04">
-          <span class="font-sans text-[11px] sm:text-xs uppercase tracking-[0.28em] text-gold font-medium mb-1">
-            Somos
-          </span>
-            <h1 class="font-serif text-5xl lg:text-6xl font-normal text-charcoal tracking-tight mb-4 sm:mb-6">
-            Anto <span class="text-gold no-underline">&amp;</span> Mati
-          </h1>
+        <span class="font-sans text-[11px] sm:text-xs uppercase tracking-[0.28em] text-gold font-medium mb-1">
+          Somos
+        </span>
+        <h1 class="font-serif text-5xl lg:text-6xl font-normal text-charcoal tracking-tight mb-4 sm:mb-6">
+          Anto <span class="text-gold no-underline">&amp;</span> Mati
+        </h1>
         <p class="scrub-text font-serif bold text-3xl lg:text-[26px] leading-relaxed text-gold max-w-md">
-            ¡Nos casamos!</p>
-          <p class="scrub-text font-serif text-xl sm:text-2xl lg:text-[26px] leading-relaxed text-charcoal max-w-md mb-6">
-            Y queremos compartirlo con vos.</p>
+          ¡Nos casamos!
+        </p>
+        <p class="scrub-text font-serif text-xl sm:text-2xl lg:text-[26px] leading-relaxed text-charcoal max-w-md mb-6">
+          Y queremos compartirlo con vos.
+        </p>
         <div class="w-12 h-[1px] bg-gold/60 mb-4 sm:mb-6"></div>
-        </div>
-   <p class="scrub-text absolute bottom-20 left-1/2 -translate-x-1/2 w-full px-6 text-center font-serif text-lg sm:text-2xl lg:text-[26px] leading-tight text-charcoal max-w-md">
-    Deslizate con las flechas para conocer todo lo que te queremos contar
-  </p>
+      </div>
+      <p class="scrub-text absolute bottom-24 md:bottom-28 left-1/2 -translate-x-1/2 w-full px-6 text-center font-serif text-lg sm:text-2xl lg:text-[26px] leading-tight text-charcoal max-w-md">
+        Deslizate con las flechas para conocer todo lo que te queremos contar
+      </p>
     </section>
-
     <!-- =========================================================
          SECCIÓN 1 (Impar): Texto a la DERECHA, Ilustración a la IZQUIERDA (Desktop)
          En Mobile: Texto ARRIBA, Ilustración ABAJO
