@@ -821,7 +821,7 @@ function updateMuteButtonUI() {
     iconContainer.innerHTML = isMuted ? ICON_SPEAKER_MUTED : ICON_SPEAKER_ON;
   }
   if (labelEl) {
-    labelEl.textContent = isMuted ? 'Activar sonido' : 'Silenciar';
+    labelEl.textContent = isMuted ? 'Activar' : 'Silenciar';
   }
   if (muteBtn) {
     muteBtn.setAttribute('aria-pressed', String(isMuted));
