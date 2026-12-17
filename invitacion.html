@@ -760,7 +760,7 @@ Elegante Sport
       const elMinutes = document.getElementById('cd-minutes');
       const elSeconds = document.getElementById('cd-seconds');
 
-      function updateCountdown() {
+        function updateCountdown() {
         const now = Date.now();
         const diff = Math.max(0, targetDate - now);
 
@@ -777,45 +777,43 @@ Elegante Sport
       updateCountdown();
       setInterval(updateCountdown, 1000);
 
-      // 4. Animación Parallax & Revelado progresivo de palabras al scrollear
+      // 4. Animación Parallax Horizontal & Revelado progresivo de palabras al scrollear
       let ticking = false;
 
       function handleScrollEffects() {
-        const scrollTop = window.scrollY;
-        const viewportHeight = window.innerHeight;
-        const maxScroll = document.documentElement.scrollHeight - viewportHeight;
+        const scrollLeft = container.scrollLeft;
+        const viewportWidth = container.clientWidth;
+        const maxScroll = container.scrollWidth - viewportWidth;
 
         // Actualizar barra superior
-        const totalProgress = maxScroll > 0 ? (scrollTop / maxScroll) * 100 : 0;
+        const totalProgress = maxScroll > 0 ? (scrollLeft / maxScroll) * 100 : 0;
         progressBar.style.width = `${Math.min(100, Math.max(0, totalProgress))}%`;
 
         // Detectar sección actual y aplicar efectos por sección
         sections.forEach((sec, idx) => {
           const rect = sec.getBoundingClientRect();
-          const secCenter = rect.top + rect.height / 2;
-          const distFromCenter = secCenter - viewportHeight / 2;
+          const secCenter = rect.left + rect.width / 2;
+          const distFromCenter = secCenter - viewportWidth / 2;
 
           // Determinar si es la sección activa
-          if (Math.abs(distFromCenter) < viewportHeight * 0.5) {
+          if (Math.abs(distFromCenter) < viewportWidth * 0.5) {
             currentSectionIndex = idx;
           }
 
-          // Efecto Parallax suave en elementos internos
+          // Efecto Parallax suave en el eje X
           const parallaxItems = sec.querySelectorAll('.parallax-el');
           parallaxItems.forEach(item => {
             const speed = parseFloat(item.getAttribute('data-speed')) || 0;
-            const translateY = distFromCenter * speed;
-            item.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0)`;
+            const translateX = distFromCenter * speed;
+            item.style.transform = `translate3d(${translateX.toFixed(2)}px, 0, 0)`;
           });
 
-          // Efecto de texto completándose al scrollear
-          // Cuando la sección entra desde abajo hasta quedar centrada, el progreso va de 0 a 1
+          // Efecto de texto completándose al scrollear lateralmente
           const wordSpans = sec.querySelectorAll('.reveal-word');
           if (wordSpans.length > 0) {
-            // Progreso basado en la posición de la sección en el viewport
-            const startPoint = viewportHeight * 0.85;
-            const endPoint = viewportHeight * 0.12;
-            let sectionProgress = (startPoint - rect.top) / (startPoint - endPoint);
+            const startPoint = viewportWidth * 0.85;
+            const endPoint = viewportWidth * 0.12;
+            let sectionProgress = (startPoint - rect.left) / (startPoint - endPoint);
             sectionProgress = Math.max(0, Math.min(1, sectionProgress));
 
             const activeCount = Math.round(sectionProgress * wordSpans.length);
@@ -834,7 +832,6 @@ Elegante Sport
       }
 
       function updateNavigationUI() {
-        // Mostrar/ocultar flechas de corazón según la sección actual
         if (currentSectionIndex <= 0) {
           btnPrev.classList.add('hidden-btn');
         } else {
@@ -847,7 +844,6 @@ Elegante Sport
           btnNext.classList.remove('hidden-btn');
         }
 
-        // Actualizar indicadores laterales
         dots.forEach((dot, idx) => {
           if (idx === currentSectionIndex) {
             dot.classList.remove('w-1.5', 'h-1.5', 'bg-stone-300');
@@ -859,18 +855,28 @@ Elegante Sport
         });
       }
 
-      window.addEventListener('scroll', () => {
+      container.addEventListener('scroll', () => {
         if (!ticking) {
           window.requestAnimationFrame(handleScrollEffects);
           ticking = true;
         }
       }, { passive: true });
 
+      // Convertir rueda vertical del mouse en scroll horizontal en desktop
+      container.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          container.scrollBy({
+            left: e.deltaY * 1.2,
+            behavior: 'auto'
+          });
+        }
+      }, { passive: false });
+
       window.addEventListener('resize', handleScrollEffects);
 
-      // Inicializar estado al cargar (primera sección visible)
+      // Inicializar estado al cargar
       handleScrollEffects();
-      // Asegurar que la primera sección tenga su texto legible al abrir
       setTimeout(() => {
         const firstWords = sections[0].querySelectorAll('.reveal-word');
         firstWords.forEach((w, i) => {
@@ -881,7 +887,10 @@ Elegante Sport
       // 5. Navegación global por botones de corazón y teclado
       window.scrollToSection = function(index) {
         const targetIdx = Math.max(0, Math.min(sections.length - 1, index));
-        sections[targetIdx].scrollIntoView({ behavior: 'smooth' });
+        container.scrollTo({
+          left: targetIdx * container.clientWidth,
+          behavior: 'smooth'
+        });
       };
 
       window.navigateSection = function(delta) {
@@ -890,136 +899,173 @@ Elegante Sport
       };
 
       document.addEventListener('keydown', (e) => {
-        const modal = document.getElementById('rsvp-modal');
-        if (!modal.classList.contains('hidden')) {
-          if (e.key === 'Escape') closeRsvpModal();
-          return;
-        }
-        if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
           e.preventDefault();
           navigateSection(1);
-        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
           e.preventDefault();
           navigateSection(-1);
         }
       });
     });
 
-// 7. Música de fondo con archivo de audio (.mp3) y control de Mute/Unmute
-const bgAudio = new Audio('https://anto-y-mati.github.io/nos-casamos/instrumental.mp3');
-bgAudio.loop = true;
-bgAudio.volume = 0.3; // Ajustá entre 0.0 y 1.0
+    // 7. Música de fondo con archivo de audio (.mp3) y control de Mute/Unmute
+    const bgAudio = new Audio('https://anto-y-mati.github.io/nos-casamos/instrumental.mp3');
+    bgAudio.loop = true;
+    bgAudio.volume = 0.3;
 
-let isMuted = false;
-let isMusicPlaying = false;
-let hasUserInteracted = false;
+    let isMuted = false;
+    let isMusicPlaying = false;
+    let hasUserInteracted = false;
 
-const ICON_SPEAKER_ON = `
-  <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
-    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-  </svg>
-`;
+    const ICON_SPEAKER_ON = `
+      <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    `;
 
-const ICON_SPEAKER_MUTED = `
-  <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
-    <line x1="22" y1="2" x2="2" y2="22"></line>
-  </svg>
-`;
+    const ICON_SPEAKER_MUTED = `
+      <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+        <line x1="22" y1="2" x2="2" y2="22"></line>
+      </svg>
+    `;
 
-const muteBtn = document.getElementById('mute-btn') || document.getElementById('music-toggle');
-const iconContainer = document.getElementById('music-icon');
-const labelEl = document.getElementById('music-label');
+    const muteBtn = document.getElementById('mute-btn') || document.getElementById('music-toggle');
+    const iconContainer = document.getElementById('music-icon');
+    const labelEl = document.getElementById('music-label');
 
-function updateMuteButtonUI() {
-  if (iconContainer) {
-    iconContainer.innerHTML = isMuted ? ICON_SPEAKER_MUTED : ICON_SPEAKER_ON;
-  }
-  if (labelEl) {
-    labelEl.textContent = isMuted ? 'Activar' : 'Silenciar';
-  }
-  if (muteBtn) {
-    muteBtn.setAttribute('aria-pressed', String(isMuted));
-    muteBtn.setAttribute('aria-label', isMuted ? 'Activar sonido' : 'Silenciar música de fondo');
-    muteBtn.classList.toggle('opacity-80', isMuted);
-  }
-}
+    function updateMuteButtonUI() {
+      if (iconContainer) {
+        iconContainer.innerHTML = isMuted ? ICON_SPEAKER_MUTED : ICON_SPEAKER_ON;
+      }
+      if (labelEl) {
+        labelEl.textContent = isMuted ? 'Activar' : 'Silenciar';
+      }
+      if (muteBtn) {
+        muteBtn.setAttribute('aria-pressed', String(isMuted));
+        muteBtn.setAttribute('aria-label', isMuted ? 'Activar sonido' : 'Silenciar música de fondo');
+        muteBtn.classList.toggle('opacity-80', isMuted);
+      }
+    }
 
-function startBackgroundMusic() {
-  if (isMuted || document.hidden || isMusicPlaying) return;
+    function startBackgroundMusic() {
+      if (isMuted || document.hidden || isMusicPlaying) return;
 
-  bgAudio.play()
-    .then(() => {
-      isMusicPlaying = true;
-    })
-    .catch(() => {
+      bgAudio.play()
+        .then(() => {
+          isMusicPlaying = true;
+        })
+        .catch(() => {
+          isMusicPlaying = false;
+        });
+    }
+
+    function pauseBackgroundMusic() {
+      bgAudio.pause();
       isMusicPlaying = false;
+    }
+
+    function unlockOnInteraction() {
+      hasUserInteracted = true;
+      startBackgroundMusic();
+    }
+
+    startBackgroundMusic();
+
+    window.addEventListener('pointerdown', unlockOnInteraction, { passive: true });
+    window.addEventListener('touchstart', unlockOnInteraction, { passive: true });
+    window.addEventListener('keydown', unlockOnInteraction, { passive: true });
+    document.getElementById('sections-container').addEventListener('scroll', unlockOnInteraction, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        pauseBackgroundMusic();
+      } else if (!isMuted && hasUserInteracted) {
+        startBackgroundMusic();
+      }
     });
+
+    window.addEventListener('blur', () => {
+      pauseBackgroundMusic();
+    });
+
+    window.addEventListener('focus', () => {
+      if (!document.hidden && !isMuted && hasUserInteracted) {
+        startBackgroundMusic();
+      }
+    });
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      hasUserInteracted = true;
+
+      if (isMuted) {
+        pauseBackgroundMusic();
+      } else {
+        startBackgroundMusic();
+      }
+
+      updateMuteButtonUI();
+    }
+
+    if (muteBtn) {
+      muteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMute();
+      });
+    }
+
+    updateMuteButtonUI();
+
+    const openCbuBtn = document.getElementById('open-cbu-lightbox');
+const closeCbuBtn = document.getElementById('close-cbu-lightbox');
+const cbuLightbox = document.getElementById('cbu-lightbox');
+
+function openCbuLightbox() {
+  if (!cbuLightbox) return;
+  cbuLightbox.classList.remove('hidden');
+  cbuLightbox.classList.add('flex');
+  document.body.style.overflow = 'hidden';
 }
 
-function pauseBackgroundMusic() {
-  bgAudio.pause();
-  isMusicPlaying = false;
+function closeCbuLightbox() {
+  if (!cbuLightbox) return;
+  cbuLightbox.classList.add('hidden');
+  cbuLightbox.classList.remove('flex');
+  document.body.style.overflow = '';
 }
 
-function unlockOnInteraction() {
-  hasUserInteracted = true;
-  startBackgroundMusic();
-}
-
-// 1. Intento inicial al cargar la página
-startBackgroundMusic();
-
-// 2. Desbloqueo automático al hacer click, tocar pantalla, presionar tecla o scrollear
-window.addEventListener('pointerdown', unlockOnInteraction, { passive: true });
-window.addEventListener('touchstart', unlockOnInteraction, { passive: true });
-window.addEventListener('keydown', unlockOnInteraction, { passive: true });
-window.addEventListener('scroll', unlockOnInteraction, { passive: true });
-
-// 3. Pausar si cambia de pestaña / minimiza / bloquea pantalla; reanudar al volver
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    pauseBackgroundMusic();
-  } else if (!isMuted && hasUserInteracted) {
-    startBackgroundMusic();
-  }
-});
-
-window.addEventListener('blur', () => {
-  pauseBackgroundMusic();
-});
-
-window.addEventListener('focus', () => {
-  if (!document.hidden && !isMuted && hasUserInteracted) {
-    startBackgroundMusic();
-  }
-});
-
-// 4. Botón exclusivo de Mute / Unmute
-function toggleMute() {
-  isMuted = !isMuted;
-  hasUserInteracted = true;
-
-  if (isMuted) {
-    pauseBackgroundMusic();
-  } else {
-    startBackgroundMusic();
-  }
-
-  updateMuteButtonUI();
-}
-
-if (muteBtn) {
-  muteBtn.addEventListener('click', (e) => {
+if (openCbuBtn) {
+  openCbuBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    toggleMute();
+    openCbuLightbox();
   });
 }
 
-updateMuteButtonUI();
+if (closeCbuBtn) {
+  closeCbuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeCbuLightbox();
+  });
+}
+
+if (cbuLightbox) {
+  cbuLightbox.addEventListener('click', (e) => {
+    if (e.target === cbuLightbox) {
+      closeCbuLightbox();
+    }
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && cbuLightbox && !cbuLightbox.classList.contains('hidden')) {
+    closeCbuLightbox();
+  }
+});
+  </script>
   </script>
 </body>
 </html>
-
