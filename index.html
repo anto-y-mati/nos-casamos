@@ -900,7 +900,10 @@ function updateMuteButtonUI() {
 
 function toggleMute() {
   isMuted = !isMuted;
-  hasUserInteracted = true;
+   iconContainer.innerHTML = ICON_SPEAKER_MUTED;
+    hasUserInteracted = true;
+  if (labelEl) labelEl.textContent = 'Activar';
+
 
   if (isMuted) {
     pauseBackgroundMusic();
