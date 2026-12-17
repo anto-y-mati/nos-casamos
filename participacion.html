@@ -525,8 +525,9 @@
   <!-- =========================================================
        JAVASCRIPT: Scroll Scrubbing Text, Parallax, Corazones, Contador y GCal
        ========================================================= -->
-  <script>
+    <script>
     document.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('sections-container');
       const sections = Array.from(document.querySelectorAll('.wedding-section'));
       const btnPrev = document.getElementById('btn-prev-section');
       const btnNext = document.getElementById('btn-next-section');
