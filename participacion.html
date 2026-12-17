@@ -176,27 +176,20 @@
   </nav>
 
   <!-- Pestaña lateral exclusiva para mutear/desmutear la música de fondo -->
- <button
-  id="mute-btn"
-  type="button"
-  aria-label="Silenciar música"
-  aria-pressed="false"
-  class="fixed right-4 top-1/2 -translate-y-1/2 z-40 w-11 h-11 rounded-full bg-accent text-white shadow-md flex items-center justify-center hover:bg-accent-dark transition-all duration-300 cursor-pointer"
->
-  <!-- Ícono: sonido activo (visible cuando NO está muteado) -->
-  <svg id="icon-unmuted" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-  </svg>
-
-  <!-- Ícono: silenciado (oculto al inicio, visible cuando está muteado) -->
-  <svg id="icon-muted" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-    <line x1="23" y1="9" x2="17" y2="15"></line>
-    <line x1="17" y1="9" x2="23" y2="15"></line>
-  </svg>
-</button>
+   <button id="mute-btn" onclick="toggleMuteMusic()" aria-label="Silenciar o activar música de fondo"
+    class="fixed right-0 top-1/4 -translate-y-1/2 z-40 bg-gold hover:bg-gold-dark text-white pl-3.5 pr-3 py-3 rounded-l-full shadow-sm transition-all duration-300 flex items-center gap-2 group">
+    <span id="music-icon" class="flex items-center justify-center w-5 h-5">
+      <!-- Ícono Parlante activo con ondas (estado inicial) -->
+      <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </span>
+    <span id="music-label" class="hidden sm:inline-block text-[10px] font-sans uppercase tracking-[0.2em] max-w-0 overflow-hidden group-hover:max-w-[95px] transition-all duration-300 whitespace-nowrap">
+      Silenciar
+    </span>
+  </button>
 
   <!-- Flechas flotantes con forma de corazón (Arriba y Abajo) -->
   <div class="fixed right-4 md:right-7 bottom-5 md:bottom-8 z-40 flex flex-col gap-2.5">
