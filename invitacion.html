@@ -789,10 +789,7 @@ Elegante Sport
       });
     });
 
- // 7. Música de fondo con archivo de audio (.mp3) y control de Mute/Unmute
-
-
-    
+// 7. Música de fondo con archivo de audio (.mp3) y control de Mute/Unmute
 const bgAudio = new Audio('https://anto-y-mati.github.io/nos-casamos/instrumental.mp3');
 bgAudio.loop = true;
 bgAudio.volume = 0.3; // Ajustá entre 0.0 y 1.0
@@ -801,39 +798,38 @@ let isMuted = false;
 let isMusicPlaying = false;
 let hasUserInteracted = false;
 
-    const ICON_SPEAKER_ON = `
-      <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
-        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-      </svg>
-    `;
+const ICON_SPEAKER_ON = `
+  <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+  </svg>
+`;
 
-    const ICON_SPEAKER_MUTED = `
-      <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
-        <line x1="23" y1="9" x2="17" y2="15"></line>
-        <line x1="17" y1="9" x2="23" y2="15"></line>
-      </svg>
-    `;
+const ICON_SPEAKER_MUTED = `
+  <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+    <line x1="22" y1="2" x2="2" y2="22"></line>
+  </svg>
+`;
 
-    function updateMuteButtonUI() {
-      const iconContainer = document.getElementById('music-icon');
-      const labelEl = document.getElementById('music-label');
-      const btnEl = document.getElementById('music-toggle');
+const muteBtn = document.getElementById('mute-btn') || document.getElementById('music-toggle');
+const iconContainer = document.getElementById('music-icon');
+const labelEl = document.getElementById('music-label');
 
-      if (isMuted) {
-        iconContainer.innerHTML = ICON_SPEAKER_MUTED;
-        if (labelEl) labelEl.textContent = 'Activar';
-        btnEl.setAttribute('aria-label', 'Activar música de fondo');
-        btnEl.classList.add('opacity-80');
-      } else {
-        iconContainer.innerHTML = ICON_SPEAKER_ON;
-        if (labelEl) labelEl.textContent = 'Silenciar';
-        btnEl.setAttribute('aria-label', 'Silenciar música de fondo');
-        btnEl.classList.remove('opacity-80');
-      }
-    }
+function updateMuteButtonUI() {
+  if (iconContainer) {
+    iconContainer.innerHTML = isMuted ? ICON_SPEAKER_MUTED : ICON_SPEAKER_ON;
+  }
+  if (labelEl) {
+    labelEl.textContent = isMuted ? 'Activar' : 'Silenciar';
+  }
+  if (muteBtn) {
+    muteBtn.setAttribute('aria-pressed', String(isMuted));
+    muteBtn.setAttribute('aria-label', isMuted ? 'Activar sonido' : 'Silenciar música de fondo');
+    muteBtn.classList.toggle('opacity-80', isMuted);
+  }
+}
 
 function startBackgroundMusic() {
   if (isMuted || document.hidden || isMusicPlaying) return;
@@ -843,8 +839,6 @@ function startBackgroundMusic() {
       isMusicPlaying = true;
     })
     .catch(() => {
-      // Si el navegador bloquea el autoplay (por ejemplo al cargar o solo con scroll),
-      // queda en false para reintentar en el próximo click/toque/tecla.
       isMusicPlaying = false;
     });
 }
@@ -887,19 +881,7 @@ window.addEventListener('focus', () => {
   }
 });
 
-// Función exclusiva para mutear/desmutear sin detener el bucle de fondo
-   const muteBtn = document.getElementById('mute-btn');
-const iconUnmuted = document.getElementById('icon-unmuted');
-const iconMuted = document.getElementById('icon-muted');
-
-function updateMuteButtonUI() {
-  if (!muteBtn || !iconUnmuted || !iconMuted) return;
-  iconUnmuted.classList.toggle('hidden', isMuted);
-  iconMuted.classList.toggle('hidden', !isMuted);
-  muteBtn.setAttribute('aria-pressed', String(isMuted));
-  muteBtn.setAttribute('aria-label', isMuted ? 'Activar música' : 'Silenciar música');
-}
-
+// 4. Botón exclusivo de Mute / Unmute
 function toggleMute() {
   isMuted = !isMuted;
   hasUserInteracted = true;
@@ -924,5 +906,4 @@ updateMuteButtonUI();
   </script>
 </body>
 </html>
-
 
